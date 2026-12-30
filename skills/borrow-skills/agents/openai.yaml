@@ -1,0 +1,4 @@
+interface:
+  display_name: "Borrow Skills"
+  short_description: "Find and use relevant skills for a single task"
+  default_prompt: "Use $borrow-skills to find the right skills for my task, apply them, and leave my installed skills unchanged."

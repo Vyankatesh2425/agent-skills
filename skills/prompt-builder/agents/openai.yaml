@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prompt Builder"
+  short_description: "Turn everyday requests into prompts tailored to the task"
+  default_prompt: "Use $prompt-builder to turn my rough idea into a clear, copy-ready prompt suited to the result I want."

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI style picker · Prompt Builder</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:"Segoe UI",system-ui,sans-serif;color:#202023;background:#f7f7f5;--ink:#212123;--muted:#60626b;--line:#dedfdf;--purple:#543bca;--pale:#f0ecff}
+body,h1,h2,p{margin:0}
+button,select,textarea{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button{border:0;background:none;padding:0}
+button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #896bff;outline-offset:3px}
+header{border-bottom:1px solid var(--line);background:#fff}
+.wrap{max-width:1536px;margin:auto;padding:0 clamp(16px,4vw,70px)}
+.bar,.brand,.row,.tag,.reset,.copy,.jump,.tick{display:flex;align-items:center}
+.bar,.row{justify-content:space-between}
+.bar{height:68px}
+.brand{gap:10px;font-weight:700;letter-spacing:-.6px;font-size:18px}
+.brand svg{color:var(--purple)}
+.brand span{font-weight:400;letter-spacing:0;font-size:14px;border-left:1px solid var(--line);margin-left:6px;padding-left:16px;color:var(--muted)}
+.reset,.jump{font-weight:600;gap:7px;color:#52535c;font-size:14px;min-height:42px}
+.reset:hover,.jump:hover{color:var(--purple)}
+.jump{display:none}
+main{padding:clamp(27px,3.5vw,56px) 0 60px}
+h1{font-size:clamp(31px,3.3vw,48px);font-weight:650;line-height:1.12;letter-spacing:-.05em}
+.lead{font-size:16px;color:var(--muted);line-height:1.6;max-width:680px;margin:11px 0 30px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:clamp(22px,2.6vw,42px);align-items:start}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 18px}
+.tools button{font-size:14px;line-height:20px;font-weight:550;color:#51535b;padding:9px 14px;border:1px solid transparent;border-radius:24px}
+.tools button:hover{background:#ebeae7}
+.tools button[aria-pressed=true]{background:var(--ink);color:white}
+.tools small{font-size:12px;margin-left:5px;opacity:.78}
+#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tile{background:white;border:1px solid var(--line);text-align:left;border-radius:15px;overflow:hidden;transition:border-color .18s,box-shadow .18s;position:relative;display:flex;flex-direction:column;align-items:stretch}
+.tile:hover{border-color:#a49abf;box-shadow:0 5px 18px #2116380b}
+.tile[aria-pressed=true]{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple)}
+.tile[hidden]{display:none}
+.art{display:block;line-height:0;overflow:hidden;position:relative}
+.art svg{width:100%;height:auto;display:block}
+.tile .meta{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:15px 15px 17px;flex:1}
+.meta b{font-size:16px;line-height:1.25;letter-spacing:-.35px;font-weight:650;display:block}
+.meta .desc{font-size:13px;line-height:1.45;color:var(--muted);display:block;margin-top:5px}
+.tick{flex-shrink:0;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #c8c9d1;color:transparent;margin-top:2px}
+.tile[aria-pressed=true] .tick{background:var(--purple);border-color:var(--purple);color:#fff}
+.tile[aria-pressed=true] .meta b{color:var(--purple)}
+.tag{margin-top:7px;color:#543bca;font-size:12px;font-weight:650}
+.tag[hidden]{display:none}
+aside{border:1px solid var(--line);background:#fff;border-radius:18px;padding:20px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin;box-shadow:0 3px 10px #1a122405;scroll-margin-top:14px}
+aside h2{font-size:21px;letter-spacing:-.7px;font-weight:650}
+label,.label{font-size:13px;font-weight:600;display:block;margin:16px 0 6px}
+label span{font-weight:400;color:var(--muted)}
+select,textarea{display:block;background:#fff;padding:9px;border:1px solid #d3d4d8;font-size:14px;border-radius:8px;width:100%;min-height:41px}
+textarea{line-height:1.42;resize:vertical}
+textarea::placeholder{color:#6b6d77}
+.picked{color:var(--purple);background:var(--pale);padding:12px 13px;border-radius:10px;font-size:14px;line-height:1.4}
+.picked strong{font-weight:650}
+.picked p{font-size:13px;color:#51457b;margin-top:4px}
+#clear{font-size:20px;font-weight:500;line-height:1;min-width:24px}
+#clear[hidden]{display:none}
+details{margin-top:15px;border-top:1px solid #e6e5e8}
+summary{padding-top:13px;font-size:14px;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair>div{min-width:0}
+.copy{padding:13px 8px;font-size:15px;font-weight:600;border-radius:10px;gap:9px;justify-content:center;background:var(--purple);color:#fff;width:100%;margin-top:18px}
+.copy:hover{background:#412aa7}
+.hint{font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:9px}
+#show{font-size:13px;color:#554795}
+#brief{resize:vertical;min-height:158px;margin-top:12px}
+.end{color:var(--muted);font-size:14px;line-height:1.55;margin-top:22px}
+#status{min-height:19px}
+#status.good{color:#185d34}
+@media(max-width:1230px){#gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:minmax(0,1fr) 290px;gap:22px}}
+@media(max-width:920px){.workspace{display:flex;flex-direction:column;align-items:stretch}.jump{display:flex;background:var(--purple);color:white;justify-content:center;border-radius:22px;min-height:38px;font-size:13px;padding:0 14px}.jump:hover{color:white}.bar{height:61px}.brand span{display:none}header{position:sticky;top:0;z-index:2}aside{position:static;max-height:none;overflow:visible;scroll-margin-top:76px}.workspace section{scroll-margin-top:76px}.tools{gap:3px}.tools button{padding:7px 10px;font-size:13px}.lead{margin-bottom:17px}#gallery{gap:12px}.tile .meta{padding:13px}main{padding-bottom:30px}}
+@media(max-width:540px){.brand{font-size:16px;gap:6px}.brand svg{width:25px}.lead{font-size:15px}#gallery{grid-template-columns:1fr;gap:17px}.tools button{padding:6px 9px}.tile .meta{padding:15px}.tile .meta b{font-size:17px}.workspace{gap:14px}.end{font-size:13px}aside{padding:16px}.jump{padding:0 12px}.tag{font-size:12px}}
+@media(max-width:359px){.brand{font-size:14px}.brand svg{width:22px}.jump{font-size:12px;padding:0 8px}.pair{grid-template-columns:1fr}.wrap{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M2 6 15 0l13 6-13 6zM2 15l6-3 7 3 7-3 6 3-13 6zM2 24l6-3 7 3 7-3 6 3-13 6z"/></svg>Prompt Builder <span>UI style picker</span></div>
+<button class="jump" id="jump">Your choices ↓</button>
+</div></header>
+<div class="wrap">
+<main>
+<h1>Choose a visual style</h1>
+<p class="lead">Pick a preview to set the look. Add any details you know, then copy your choices into the chat.</p>
+<div class="workspace">
+<section aria-label="Visual styles" id="browse">
+<div class="tools" id="filters" role="group" aria-label="Filter styles"></div>
+<div id="gallery" role="group" aria-label="Choose one visual style"></div>
+<p class="end">Prefer a mix? Select your main style and describe what to borrow from another in the notes. The sample words and pictures stay out of your prompt.</p>
+</section>
+<aside id="panel" aria-label="Your design choices">
+<div class="row"><h2>Your choices</h2><button id="reset" class="reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5v6h6M4 10a8 8 0 1 1 1 8"/></svg>Reset</button></div>
+<label for="product">What are you building?</label>
+<select id="product">
+<option value="">Choose a product</option>
+<option>Landing page or business site</option>
+<option>Portfolio or studio site</option>
+<option>Store or marketplace</option>
+<option>Dashboard or admin tool</option>
+<option>Web app or SaaS</option>
+<option>Mobile or tablet app</option>
+<option>Desktop app</option>
+<option>Learning or community app</option>
+<option>Booking or service portal</option>
+<option>Publication or blog</option>
+<option>AI assistant or chat</option>
+<option>Game or creative tool</option>
+<option>Existing design or custom project</option>
+</select>
+<div class="label">Visual style</div>
+<div class="picked" aria-live="polite"><div class="row"><strong id="chosen">No style selected</strong><button type="button" id="clear" aria-label="Clear chosen style" hidden>×</button></div><p id="direction">Pick a preview or ask for a recommendation.</p></div>
+<details id="detail"><summary>Layout, theme &amp; motion</summary>
+<label for="layout">Layout</label>
+<select id="layout"><option value="">Open to suggestions</option><option>Single scrolling page</option><option>Editorial columns</option><option>Product grid</option><option>Bento grid</option><option>Sidebar and workspace</option><option>List and detail</option><option>Data table</option><option>Activity feed</option><option>Kanban board</option><option>Calendar</option><option>Chat</option><option>Step-by-step form</option><option>Canvas with tools</option><option>Keep existing layout</option></select>
+<div class="pair"><div><label for="theme">Theme</label><select id="theme"><option value="">Any</option><option>Light</option><option>Dark</option><option>System</option><option>Brand</option></select></div>
+<div><label for="spacing">Spacing</label><select id="spacing"><option value="">Any</option><option>Compact</option><option>Balanced</option><option>Spacious</option></select></div></div>
+<label for="motion">Motion</label><select id="motion"><option value="">Open to suggestions</option><option>No decorative animation</option><option>Subtle feedback</option><option>Expressive transitions</option></select>
+</details>
+<label for="notes">Notes <span>· optional</span></label>
+<textarea id="notes" rows="3" placeholder="Main task, brand colors, fonts, device, a feature to leave out…"></textarea>
+<button class="copy" id="copy"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5q0-2-2-2H5Q3 3 3 5v9q0 2 2 2"/></svg>Copy choices</button>
+<p id="status" class="hint" role="status">Paste into Prompt Builder to continue.</p>
+<details id="output"><summary id="show">Preview text</summary><textarea id="brief" aria-label="Your design choices to copy" readonly></textarea></details>
+</aside></div>
+</main></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ink = '#1c2025', paper = '#fff', sans='Arial, sans-serif', serif='Georgia, serif', mono='Consolas, monospace';
+const box = (x,y,w,h,c,r=0,more='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${more}/>`;
+const dot = (x,y,r,c,extra='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${extra}/>`;
+const txt = (x,y,t,s=12,c=ink,w=500,f=sans,extra='') => `<text x="${x}" y="${y}" fill="${c}" font-size="${s}" font-family="${f}" font-weight="${w}" ${extra}>${t}</text>`;
+const path = (d,c,stroke='none',width=1,extra='') => `<path d="${d}" fill="${c}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
+const line = (x,y,X,Y,c,w=1) => path(`M${x} ${y}L${X} ${Y}`,'none',c,w);
+const repeat = (count,draw) => Array.from({length:count},(_,i)=>draw(i)).join('');
+const grad = (name,colors) => '<defs><linearGradient id="'+name+'" x1="0" y1="0" x2="1" y2="1">'+colors.map((color,i)=>'<stop offset="'+ i/(colors.length-1) +'" stop-color="'+color+'"/>').join('')+'</linearGradient></defs>';
+const art = (bg,inside) => `<svg aria-hidden="true" viewBox="0 0 340 198" xmlns="http://www.w3.org/2000/svg">${box(0,0,340,198,bg)}${inside}</svg>`;
+const thin = 'letter-spacing="2.4"', tight = 'letter-spacing="-1.6"', heavy = 'stroke="#201f22" stroke-width="3"';
+const styles = [
+['Minimal','Clean','Open space, one accent','Use clear sans serif type, generous space and one accent for the main action.',
+art('#e9ecec',box(27,20,286,158,paper,11)+txt(44,44,'Fold.',14,ink,700)+line(278,36,294,36,ink,2)+line(278,41,294,41,ink,2)+txt(44,87,'Less,',31,ink,600,sans,tight)+txt(44,117,'but better.',31,ink,600,sans,tight)+box(44,132,84,24,'#2858d5',12)+txt(56,148,'Explore  →',11,paper,600)+repeat(6,i=>path(`M${212+i*11} ${126-i*4}l0 -41 16 -12v41z`,['#bed0fd','#9bb6fc','#7197fa','#517cf1','#315cd7','#1c43b7'][i])))],
+['Editorial','Classic','Serif headlines, strong images','Pair large serif headlines with expressive image crops and readable text columns.',
+art('#f4ead8',line(20,36,320,36,ink)+txt(20,27,'THE FIELD JOURNAL',11,ink,700,serif,thin)+txt(282,27,'Nº 08',11)+box(193,49,127,129,'#d58b59')+dot(273,88,24,'#ffe9b1')+path('M193 144Q217 78 251 128T320 113V178H193Z','#9b4833')+path('M193 158Q224 163 254 138T320 126V178H193Z','#42352c')+txt(20,87,'A slower',40,ink,400,serif,tight)+txt(20,128,'season',44,ink,400,serif,'font-style="italic"')+txt(23,165,'READ THE ESSAY  ↗',10,ink,700,sans,'letter-spacing="1"'))],
+['Neo-brutalism','Bold','Block colors, heavy outlines','Use bold type, thick outlines, solid offset shadows and sharply contrasting colors.',
+art('#ffdf52',dot(259,89,56,'#f894dc',heavy)+path('M245 51l-14 25m47 -13 -15 26M218 85Q228 146 280 106','none',ink,6,'stroke-linecap="round"')+txt(21,44,'BOLD / 26',14,ink,900,mono)+txt(18,97,'Make',53,ink,900,sans,'letter-spacing="-3"')+txt(18,145,'noise!',51,ink,900,sans,'letter-spacing="-3"')+box(189,146,129,35,ink)+box(184,141,129,35,paper,0,heavy)+txt(202,164,'JOIN NOW  ↗',14,ink,800))],
+['Glassmorphism','Textured','Frosted surfaces, soft light','Layer translucent controls over color with opaque backing for important text and strong edges.',
+art('#3345a2',grad('glass',['#18164e','#5058c5','#53c6d2'])+grad('sphere',['#ffcec4','#f77cc2','#6526c1'])+grad('frost',['#15184d99','#30166b33'])+box(0,0,340,198,'url(#glass)')+dot(254,53,80,'url(#sphere)')+dot(62,194,88,'#ab91fa')+box(54,31,232,133,'url(#frost)',18,'stroke="#ffffffa6" stroke-width="1.2"')+txt(75,60,'N O W   P L A Y I N G',10,paper,700)+txt(74,95,'Moon tide',29,paper,600,sans,tight)+line(76,115,262,115,'#ffffff66',3)+line(76,115,188,115,paper,3)+dot(188,115,5,paper)+txt(76,144,'01:32',11,paper,600,mono)+path('M164 131l13 8 -13 8z',paper)+txt(227,144,'03:14',11,paper,600,mono))],
+['Organic','Textured','Natural shapes, earthy tones','Use gentle contours, warm earth tones and restrained botanical or paper textures.',
+art('#e4ead5',path('M140 198C197 145 194 -34 340 9V198Z','#b5c8a0')+dot(261,86,56,'#faf2cc')+path('M214 198Q219 109 302 45','none','#244b34',3)+repeat(4,i=>path(`M${221+i*7} ${161-i*18}q-35 -6 -34 -43q28 0 34 43m1 1q27 -18 59 2q-27 26 -59 -2`,i%2?'#4e7553':'#29523d','none',1,'transform="rotate('+(-9+i*5)+' 220 139)"'))+txt(23,33,'KIN &amp; LEAF',11,'#244b34',700,sans,thin)+txt(22,90,'Rooted in',36,'#244b34',500,serif,tight)+txt(22,128,'nature.',40,'#244b34',500,serif,'font-style="italic"')+box(24,149,104,28,'#254d36',14)+txt(40,167,'Our story   ↗',12,paper,500))],
+['Modern SaaS','Clean','Quiet panels, clear priorities','Group related controls, keep labels concise and use a restrained accent for primary actions.',
+art('#eae9fa',box(23,21,294,167,paper,11)+txt(41,48,'Overview',18,ink,700,sans,'letter-spacing="-.7"')+box(224,33,76,21,'#5545ca',5)+txt(236,47,'+  Report',11,paper,600)+line(40,61,301,61,'#dedfe7')+txt(41,81,'New signups',11,'#606478')+txt(40,112,'2,846',31,ink,700,sans,tight)+box(124,93,53,20,'#daf5e9',6)+txt(133,107,'↑ 16%',11,'#006943',700)+grad('plot',['#c2b5ffcc','#efeaff33'])+path('M41 164Q78 166 94 147T141 139T201 124T248 109T299 87V172H41Z','url(#plot)')+path('M41 164Q78 166 94 147T141 139T201 124T248 109T299 87','none','#6651d5',3)+dot(299,87,5,'#6651d5'))],
+['Quiet luxury','Classic','Fine details, generous space','Use restrained colors, fine rules, spacious imagery and elegant display type.',
+art('#262520',grad('sand',['#f8e7c9','#977855','#43392e'])+path('M192 198V97A58 58 0 0 1 308 97V198Z','url(#sand)')+path('M226 198V110A41 41 0 0 1 308 110V198Z','#453b2c')+path('M238 198V113A35 35 0 0 1 308 113V198Z','#1e211c')+line(23,47,161,47,'#99866a')+txt(22,36,'MAISON  08',11,'#e3ceac',400,sans,thin)+txt(20,96,'Aurelle',42,'#f8eed9',400,serif,tight)+txt(23,119,'Private retreats',15,'#e6d9c3',400,serif,'font-style="italic"')+txt(23,168,'DISCOVER    ↗',10,'#e6d9c3',500,sans,thin))],
+['Swiss grid','Clean','Crisp rules, bold type','Align type and imagery to a strict grid. Use obvious scale changes and clean dividing lines.',
+art('#f8f7f1',line(17,25,323,25,ink,2)+txt(17,18,'FORM',10,ink,800)+txt(210,18,'Zürich',10,ink,600)+txt(300,18,'024',10,ink,800)+dot(254,102,68,'#ed4529')+txt(14,86,'Type',62,'#101011',800,sans,'letter-spacing="-4"')+txt(15,145,'&amp; form',62,'#101011',800,sans,'letter-spacing="-4"')+line(17,160,323,160,ink,2)+txt(17,181,'Annual exhibition',12,ink,700)+txt(246,181,'12—30 May',12,ink,700))],
+['Playful','Bold','Friendly shapes, bright accents','Combine rounded shapes, friendly illustrations and bright accents with easy-to-read labels.',
+art('#d9d4ff',dot(310,3,71,'#ffa67d')+path('M0 125Q62 129 100 198H0Z','#9f96fb')+repeat(8,i=>dot(248+33*Math.cos(i*Math.PI/4),110+33*Math.sin(i*Math.PI/4),24,'#ffbf28'))+dot(248,110,37,'#ffed94')+dot(235,103,4,ink)+dot(261,103,4,ink)+path('M233 116Q248 137 263 116','none',ink,4,'stroke-linecap="round"')+txt(24,38,'✦  SPROUT',13,'#352666',700,sans,'letter-spacing="1"')+txt(23,87,'Grow a',34,'#352666',800,sans,tight)+txt(23,122,'little daily',31,'#352666',800,sans,tight)+box(25,139,103,32,'#392570',16)+txt(43,160,'Let’s go  →',13,paper,700))],
+['Technical','Clean','Monospace, precise status cues','Use a precise grid, monospace values, restrained borders and labeled status indicators.',
+art('#121e22',repeat(12,i=>line(0,i*17,340,i*17,'#1d292d'))+repeat(20,i=>line(i*17,0,i*17,198,'#1d292d'))+txt(21,32,'>_  trace',17,'#bdffce',700,mono)+dot(243,27,4,'#70f396')+txt(254,31,'ONLINE',11,'#a0f7bd',500,mono)+txt(21,62,'RESPONSE TIME',11,'#9eabb2',500,mono,thin)+txt(19,96,'42 ms',34,paper,600,mono,tight)+path('M23 145H56l8 -5 10 13 12 -52 10 66 10 -24H147l9 -9 10 14 10 -47 11 70 11 -28H231l8 -10 10 16 10 -50 13 64 9 -20H318','none','#70f396',2))],
+['Enterprise','Clean','Compact rows, readable data','Use compact rows, consistent alignment, clear labels and subdued colors for data-heavy work.',
+art('#dce4ed',box(14,16,312,165,paper,5)+box(14,16,312,27,'#123861',5)+box(14,35,312,8,'#123861')+txt(26,34,'Workspace',12,paper,700)+txt(267,34,'Team  ▾',11,paper)+txt(26,67,'Orders',17,ink,700)+box(24,78,292,20,'#eef2f6')+txt(30,92,'Order ID',10,ink,700)+txt(123,92,'Status',10,ink,700)+txt(270,92,'Total',10,ink,700)+repeat(3,i=>txt(30,114+i*24,'# 982'+(7-i),11,ink,500,mono)+dot(127,110+i*24,3,['#15765e','#b77a00','#15765e'][i])+txt(137,114+i*24,['Fulfilled','Pending','Fulfilled'][i],11,ink)+txt(265,114+i*24,['$125','$180','$240'][i],11,ink,600,mono)+line(26,122+i*24,314,122+i*24,'#e8ebed')))],
+['Material 3 Expressive','Platform','Tonal color, varied shapes','Follow Android conventions with tonal surfaces, distinct action shapes and expressive type.',
+art('#f5edff',txt(23,39,'My day',24,'#3e2653',600,sans,tight)+box(255,17,62,32,'#7039a0',16)+txt(268,38,'+ Add',13,paper,700)+box(22,62,185,112,'#e2cafa',32)+txt(41,90,'Focus time',14,'#442359',600)+txt(39,137,'45 min',38,'#38204d',600,sans,tight)+box(42,148,143,8,'#b88ede',4)+box(42,148,95,8,'#743ba8',4)+repeat(10,i=>dot(264+35*Math.cos(i*Math.PI/5),117+35*Math.sin(i*Math.PI/5),19,'#ffbd9c'))+dot(264,117,36,'#ffbd9c')+path('M255 99l26 18 -26 18z','#612300'))],
+['Apple-inspired','Platform','Content first, light controls','Prioritize content, use familiar native controls and reserve glass effects for navigation or tools.',
+art('#e2e8f5',grad('sky',['#83a5ea','#e3edff','#dfb995'])+box(59,11,222,200,'url(#sky)',23)+txt(81,44,'Cupertino',19,'#0e2650',600)+txt(80,96,'22°',48,'#0e2650',400,sans,tight)+txt(81,118,'Mostly sunny',13,'#1d3559')+dot(232,75,24,'#ffdd85')+dot(231,87,13,'#fff9')+box(201,86,57,14,'#ffffffbb',7)+box(70,137,200,48,'#ffffff91',24,'stroke="#ffffffdc"')+box(75,142,89,38,'#fffe',19)+txt(101,166,'Today',13,'#0e2650',600)+txt(177,166,'10 days',13,'#0e2650',600))],
+['Fluent-inspired','Platform','Light layers, familiar tools','Use layered panels, subtle depth and a clear command bar modeled on desktop productivity tools.',
+art('#d6e5f6',box(26,21,292,162,'#7f9bb932',10)+box(24,17,292,162,'#eef5fe',10)+box(120,49,196,130,paper,8)+txt(40,38,'Files',13,ink,700)+txt(241,37,'−      □      ×',13,ink)+box(32,56,79,24,'#c8e1fc',5)+box(32,61,3,14,'#0577c8',1)+txt(45,72,'Home',11,ink,600)+txt(45,99,'Recent',11)+txt(45,126,'Shared',11)+txt(133,71,'＋ New     ↑ Upload     ···',12,ink,600)+line(129,81,308,81,'#dae2ed')+repeat(3,i=>box(135+i*58,101,23,12,'#efbd46',4)+box(135+i*58,106,43,30,'#efbd46',4)+box(135+i*58,111,43,26,'#ffda70',3)+txt(135+i*58,153,['Design','Assets','Work'][i],11,ink)))],
+['Cinematic','Bold','Dramatic scale, rich imagery','Let full-bleed imagery lead, with a strong focal point, legible overlays and restrained navigation.',
+art('#19324a',grad('dusk',['#344465','#ca8e72','#f6cb8c'])+box(0,0,340,198,'url(#dusk)')+dot(230,91,43,'#ffdda3')+path('M0 57L66 99 121 73 161 110 196 81 239 114 291 66 340 90V198H0Z','#70505a')+path('M0 79L45 91 127 135 187 111 245 141 340 75V198H0Z','#392d41')+path('M0 113L113 154 176 139 240 165 340 108V198H0Z','#1b1a2b')+txt(23,29,'A SHORT FILM',10,paper,600,sans,thin)+txt(21,130,'Afterlight',50,paper,400,serif,tight)+txt(25,166,'▶  WATCH THE TRAILER',10,paper,600,sans,thin))],
+['Soft UI','Textured','Gentle depth, tactile controls','Use soft highlights and shadows with distinct edges, high-contrast labels and visible selected states.',
+art('#e6eaf1',dot(113,101,68,'#c3cad9')+dot(105,94,68,'#ffffff')+dot(109,98,68,'#e6eaf1')+dot(109,98,55,'none','stroke="#bec9da" stroke-width="7"')+path('M70 137A55 55 0 1 1 155 128','none','#4f67b5',7,'stroke-linecap="round"')+txt(83,106,'72%',26,'#344469',700,sans,tight)+txt(200,80,'Volume',19,'#3b4965',600)+repeat(2,i=>dot(222+i*53,121,21,'#c2cada')+dot(218+i*53,117,21,paper)+dot(220+i*53,119,21,'#e6eaf1')+txt(213+i*53,126,i?'+':'−',22,'#3b4965',600)))],
+['Synthwave','Bold','Neon lines, dark horizons','Use crisp neon contours on dark surfaces with limited glow and high-contrast text.',
+art('#1d1038',grad('sun',['#ffca59','#ff3b80','#b139ff'])+dot(237,95,76,'url(#sun)')+repeat(8,i=>box(157,66+i*10,166,1+i*.6,'#1d1038'))+path('M0 136L40 100 98 131 167 103 213 135 259 119 287 129 340 90V198H0Z','#281544','#af7aff',1.5)+repeat(13,i=>line(168+(i-6)*20,146,168+(i-6)*44,199,'#8d47cb'))+repeat(5,i=>line(0,146+i*i*3,340,146+i*i*3,'#a45ded'))+txt(20,35,'LIVE   /   FM',11,'#6df8ff',700,mono,thin)+txt(17,95,'NIGHT',45,paper,900,sans,'letter-spacing="-2" font-style="italic"')+txt(17,132,'WAVE',45,'#63f6ff',900,sans,'letter-spacing="-2" font-style="italic"'))],
+['Pixel art','Bold','Crisp pixels, limited palette','Use clean stepped edges and a limited palette. Keep longer text in an easy-to-read font.',
+art('#213042',repeat(15,i=>box(14+(i*67)%310,11+(i*31)%130,i%3?3:5,3,'#ffffff77'))+txt(24,40,'LEVEL  01',14,'#99ebbc',700,mono,thin)+txt(21,89,'Quest',43,paper,800,mono,tight)+box(27,109,112,30,'#111b25')+box(22,104,112,30,'#ffdf69')+txt(39,124,'▶ START',16,ink,700,mono)+repeat(17,i=>box(20*i,164,20,34,i%2?'#91603e':'#724d38')+box(20*i,157,20,11,i%2?'#68c685':'#9ce4a1'))+['001111100','011111110','111111111','112211221','112211221','111111111','101111101','001000100','011000110'].map((r,y)=>r.split('').map((c,x)=>c==='0'?'':box(198+x*10,67+y*10,10,10,c==='1'?'#ff8965':'#142634')).join('')).join(''))],
+['Art Deco','Classic','Geometry, metallic accents','Combine geometric ornament and fine metallic lines with elegant, high-contrast headings.',
+art('#0c3334',box(13,13,314,172,'none',0,'stroke="#cfae72"')+box(18,18,304,162,'none',0,'stroke="#cfae72"')+repeat(15,i=>line(170,68,170+52*Math.cos(Math.PI*i/14),68-42*Math.sin(Math.PI*i/14),'#d6b775'))+txt(64,116,'SOLSTICE',38,'#f5d99f',400,serif,'letter-spacing="3"')+line(65,131,275,131,'#cfae72')+txt(101,155,'THE  GRAND  HALL',11,'#f5d99f',600,sans,thin))],
+['Hand-drawn','Textured','Paper, ink, personal marks','Pair loose ink lines, light paper textures and annotations with readable body type.',
+art('#fff7e6',repeat(10,i=>line(0,13+i*20,340,13+i*20,'#dddcd4'))+line(30,0,30,198,'#efb0a2')+box(195,40,112,115,'#ffe77f',1,'transform="rotate(7 251 98)"')+path('M227 90q1 -42 28 -30t13 42q-11 8 -14 17l-20 -5q2 -14 -7 -24M235 124l17 3M236 132l11 2M217 69l-8 -4M244 50l0 -9M280 66l10 -8','none','#253b8b',3,'stroke-linecap="round"')+txt(43,62,'Today’s',30,'#26366a',600,serif,'font-style="italic" transform="rotate(-4 43 62)"')+txt(42,103,'ideas',40,'#26366a',600,serif,'font-style="italic" transform="rotate(-4 42 103)"')+path('M44 113q30 -8 100 -10q-47 6 -57 14M88 135q25 42 95 5l-18 -3m18 3 -9 15','none','#da5335',3,'stroke-linecap="round"'))]
+];
+// Product suggestions change order only. The user makes the selection.
+const suggestions = [
+ [],['Minimal','Modern SaaS','Neo-brutalism'],['Editorial','Swiss grid','Cinematic'],['Quiet luxury','Organic','Minimal'],
+ ['Enterprise','Modern SaaS','Technical'],['Modern SaaS','Minimal','Fluent-inspired'],['Material 3 Expressive','Apple-inspired','Playful'],
+ ['Fluent-inspired','Enterprise','Technical'],['Playful','Hand-drawn','Minimal'],['Minimal','Organic','Modern SaaS'],
+ ['Editorial','Swiss grid','Hand-drawn'],['Minimal','Technical','Modern SaaS'],['Pixel art','Synthwave','Glassmorphism'],[]
+];
+const choices = {product:'Product',layout:'Layout',theme:'Theme',spacing:'Spacing',motion:'Motion',notes:'Notes'};
+let picked = null, category = 'All styles';
+const nodes = styles.map(([name,group,short,description,preview],id)=>{
+  const item = document.createElement('button');
+  item.className='tile';
+  item.setAttribute('aria-pressed','false');
+  item.innerHTML='<span class="art">'+preview+'</span>'+
+    '<span class="meta"><span><b>'+name+'</b><span class="desc">'+short+'</span><span class="tag" hidden>Suggested</span></span>'+
+    '<span class="tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 8l3 3 7-7" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span></span>';
+  item.addEventListener('click',()=>{ picked=id; update(); });
+  return item;
+});
+function filter(){
+  const best=suggestions[$('product').selectedIndex] || [];
+  const ranks = name=>best.includes(name)?best.indexOf(name):99;
+  const order=styles.map((_,i)=>i).sort((a,b)=>ranks(styles[a][0])-ranks(styles[b][0]));
+  for(const i of order){
+    const [name,group]=styles[i];
+    nodes[i].hidden=category!=='All styles' && group!==category;
+    nodes[i].querySelector('.tag').hidden=!best.includes(name);
+    $('gallery').append(nodes[i]);
+  }
+  for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.dataset.group===category));
+}
+for(const name of ['All styles','Clean','Classic','Bold','Textured','Platform']){
+  const b=document.createElement('button');
+  const count=styles.filter(s=>name==='All styles'||s[1]===name).length;
+  b.innerHTML=name+'<small>'+count+'</small>';
+  b.dataset.group=name;
+  b.onclick=()=>{category=name;filter()};
+  $('filters').append(b);
+}
+function update(){
+  const style=styles[picked];
+  nodes.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===picked)));
+  $('chosen').textContent=style?style[0]:'No style selected';
+  $('clear').hidden=!style;
+  $('direction').textContent=style?style[3]:'Pick a preview or ask for a recommendation.';
+  setJumpLabel();
+  const lines=[];
+  if($('product').value)lines.push('Product — '+$('product').value);
+  if(style) lines.push('Visual style — '+style[0]+'. '+style[3]);
+  for(const [id,label] of Object.entries(choices)){
+    if(id!=='product' && $(id).value.trim())lines.push(label+' — '+$(id).value.trim());
+  }
+  $('brief').value=lines.length?'My UI choices\n'+lines.join('\n'):'Please help me choose a product type and visual style.';
+  $('status').textContent='Paste into Prompt Builder to continue.';
+  $('status').className='hint';
+  $('copy').lastChild.nodeValue=lines.length?'Copy choices':'Copy request for help';
+}
+$('reset').onclick=()=>{
+  picked=null;category='All styles';
+  for(const id of Object.keys(choices))$(id).value='';
+  $('output').open=false;$('detail').open=false;
+  filter();update();
+};
+$('clear').onclick=()=>{picked=null;update();$('product').focus()};
+function setJumpLabel(){
+  const inPanel=$('panel').getBoundingClientRect().top<innerHeight/2;
+  const label=inPanel?'Browse styles ↑':(picked===null?'Your choices ↓':'Review choice ↓');
+  if($('jump').textContent!==label)$('jump').textContent=label;
+}
+addEventListener('scroll',setJumpLabel,{passive:true});
+addEventListener('resize',setJumpLabel);
+$('jump').onclick=()=>{
+  const onPanel=$('panel').getBoundingClientRect().top<innerHeight/2;
+  const id=onPanel?'browse':'panel';
+  $(id).scrollIntoView({block:'start'});
+  (onPanel?$('filters').querySelector('[aria-pressed=true]'):$('product')).focus({preventScroll:true});
+};
+for(const id of Object.keys(choices)){
+  $(id).addEventListener(id==='notes'?'input':'change',()=>{
+    if(id==='product'){category='All styles';filter();}
+    update();
+  });
+}
+$('copy').onclick=async()=>{
+  const value=$('brief').value;
+  try{
+    await navigator.clipboard.writeText(value);
+    if($('brief').value===value){
+      $('status').textContent='Copied. Paste into your Prompt Builder chat.';
+      $('status').className='hint good';
+    }
+  } catch {
+    $('output').open=true;
+    $('brief').focus();$('brief').select();
+    $('status').textContent='Text selected below. Copy it with Ctrl+C or Command+C.';
+  }
+};
+filter();update();
+</script>
+</body>
+</html>
